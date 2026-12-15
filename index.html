@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KFC Ordering Sheets — Interactive</title>
+<style>
+  :root{
+    --dark:#1F3864;
+    --mid:#2E75B6;
+    --light:#DDEBF7;
+    --total:#FFF2CC;
+    --pobox:#FCE4D6;
+    --grey:#595959;
+    --border:#BFBFBF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Calibri,Arial,sans-serif;
+    background:#eef3f8;
+    color:#1a1a1a;
+    padding:24px;
+  }
+  .wrap{max-width:1100px;margin:0 auto;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0;}
+  .tab{
+    padding:10px 18px;background:#fff;border:1px solid var(--border);
+    border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;
+    font-weight:600;color:var(--dark);transition:.15s;
+  }
+  .tab:hover{background:var(--light);}
+  .tab.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+  /* ---------- Sheet card ---------- */
+  .sheet{
+    display:none;background:#fff;border:1px solid var(--border);
+    border-radius:0 10px 10px 10px;padding:28px 32px;
+    box-shadow:0 4px 14px rgba(31,56,100,.08);
+  }
+  .sheet.active{display:block;}
+
+  /* ---------- Header block ---------- */
+  .hi{color:var(--mid);font-weight:700;font-size:15px;margin:0 0 4px;}
+  .title{color:var(--dark);font-size:20px;font-weight:700;margin:0 0 14px;}
+
+  .meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:10px 18px;margin-bottom:22px;
+  }
+  .meta-item{
+    display:flex;flex-direction:column;background:#f7fafd;
+    border:1px solid #e3ecf5;border-radius:8px;padding:8px 12px;
+  }
+  .meta-item .label{
+    font-size:11px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--grey);font-weight:700;margin-bottom:4px;
+  }
+  .meta-item .value{font-size:14px;color:#1a1a1a;font-weight:600;}
+  .meta-item.po .value{
+    color:#C00000;background:var(--pobox);border-radius:4px;
+    padding:2px 6px;display:inline-block;font-family:Consolas,monospace;
+  }
+
+  /* ---------- Editable controls ---------- */
+  select, input[type="date"], input[type="text"], input[type="number"]{
+    font-family:inherit;font-size:14px;font-weight:600;
+    color:var(--dark);background:#fff;
+    border:1px solid #b9cfe6;border-radius:6px;
+    padding:5px 8px;width:100%;outline:none;
+    transition:.15s;
+  }
+  select:focus, input:focus{
+    border-color:var(--mid);
+    box-shadow:0 0 0 3px rgba(46,117,182,.18);
+  }
+  select{cursor:pointer;}
+  input[type="number"]{text-align:center;}
+
+  /* PO editable */
+  .po-input{color:#C00000;font-family:Consolas,monospace;}
+
+  /* ---------- Table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:22px;}
+  thead th{
+    background:var(--dark);color:#fff;text-align:left;
+    padding:11px 12px;font-weight:600;letter-spacing:.3px;
+    border:1px solid var(--dark);
+  }
+  thead th:not(:first-child){text-align:center;width:110px;}
+  tbody td{padding:8px 12px;border:1px solid var(--border);}
+  tbody tr:nth-child(even){background:var(--light);}
+  tbody tr:hover{background:#cfe3f7;}
+  tbody td:not(:first-child){text-align:center;}
+  tbody td:first-child{font-weight:500;}
+
+  .total-row td{
+    background:var(--total)!important;font-weight:700;
+    color:var(--dark);border-top:2px solid var(--mid);
+    text-align:center;
+  }
+  .total-row td:first-child{text-align:left;}
+
+  /* ---------- Footer ---------- */
+  .footer{
+    margin-top:10px;padding-top:14px;border-top:1px dashed #cfd9e5;
+    font-size:13px;color:var(--grey);font-style:italic;line-height:1.7;
+  }
+  .footer strong{color:var(--dark);font-style:normal;}
+
+  /* ---------- Save / reset buttons ---------- */
+  .toolbar{
+    display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;
+  }
+  .btn{
+    padding:7px 14px;border-radius:7px;border:1px solid var(--mid);
+    background:#fff;color:var(--mid);font-weight:600;cursor:pointer;
+    font-size:13px;transition:.15s;
+  }
+  .btn:hover{background:var(--light);}
+  .btn.primary{background:var(--mid);color:#fff;}
+  .btn.primary:hover{background:var(--dark);}
+
+  /* ---------- Print ---------- */
+  @media print{
+    body{background:#fff;padding:0;}
+    .tabs,.toolbar{display:none;}
+    .sheet{display:block!important;border:none;box-shadow:none;
+      page-break-after:always;padding:10px 14px;}
+    .sheet:last-child{page-break-after:auto;}
+    select,input{border:none;background:transparent;padding:0;
+      -webkit-appearance:none;appearance:none;}
+    thead th, tbody tr:nth-child(even), .total-row td,
+    .meta-item.po .value{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+
+  @media (max-width:600px){
+    body{padding:12px;}
+    .sheet{padding:18px 16px;}
+    .title{font-size:17px;}
+    table{font-size:13px;}
+    thead th:not(:first-child){width:80px;}
+    .toolbar{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs">
+    <button class="tab active" data-sheet="chicken">Chicken Ordering</button>
+    <button class="tab" data-sheet="bun">Bun Ordering</button>
+    <button class="tab" data-sheet="veggies">Veggies Ordering</button>
+    <button class="tab" data-sheet="pepsi">Pepsi Ordering</button>
+  </div>
+
+  <!-- ============ CHICKEN ============ -->
+  <section class="sheet active" id="chicken">
+    <div class="toolbar">
+      <button class="btn" onclick="resetSheet('chicken')">Reset</button>
+      <button class="btn primary" onclick="saveSheet('chicken')">Save</button>
+    </div>
+    <p class="hi">Hi</p>
+    <p class="title">Please Find the Chilled Chicken Ordering from KFC Horamavu — K281</p>
+
+    <div class="meta">
+      <div class="meta-item">
+        <span class="label">Receiving Day</span>
+        <select id="day-chicken" class="receiving-day">
+          <option>MONDAY</option><option>TUESDAY</option>
+          <option selected>WEDNESDAY</option><option>THURSDAY</option>
+          <option>FRIDAY</option><option>SATURDAY</option><option>SUNDAY</option>
+        </select>
+      </div>
+      <div class="meta-item po">
+        <span class="label">PO Number</span>
+        <input type="text" id="po-chicken" class="po-input" value="K281IND0002516">
+      </div>
+      <div class="meta-item">
+        <span class="label">Store Name</span>
+        <span class="value">KFC HORAMAVU</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Ordering Date</span>
+        <input type="date" id="order-chicken" value="2026-12-15">
+      </div>
+      <div class="meta-item">
+        <span class="label">Delivery Date</span>
+        <input type="date" id="delivery-chicken" value="2026-12-16">
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+      <tbody>
+        <tr><td>Chilled Ch Drum Stick</td><td><input type="number" value="5" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr><td>Chilled Ch Popcorn</td><td><input type="number" value="15" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr><td>Chilled Ch Supreme Fillet</td><td><input type="number" value="25" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr><td>Chilled Ch Wings</td><td><input type="number" value="25" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr><td>Chilled Ch Zinger Fillet</td><td><input type="number" value="10" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr><td>Chilled Chicken 9 Pc Cut</td><td><input type="number" value="120" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
+        <tr class="total-row">
+          <td>TOTAL PACKETS</td>
+          <td><input type="number" id="total-chicken" readonly></td>
+          <td>PKTS</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Store address: Site no 34, 35, 39 &amp; 40, Banaswadi Ring Road Main Road, Horamavu, Karnataka 560043<br>
+      Regards,<br><strong>Naveen</strong><br>
+      Contact no: <strong>9886818027</strong>
+    </div>
+  </section>
+
+  <!-- ============ BUN ============ -->
+  <section class="sheet" id="bun">
+    <div class="toolbar">
+      <button class="btn" onclick="resetSheet('bun')">Reset</button>
+      <button class="btn primary" onclick="saveSheet('bun')">Save</button>
+    </div>
+    <p class="hi">Hi</p>
+    <p class="title">Please Find the BUN Ordering from KFC TC Palya — K473</p>
+
+    <div class="meta">
+      <div class="meta-item">
+        <span class="label">Receiving Day</span>
+        <select id="day-bun" class="receiving-day">
+          <option>MONDAY</option><option>TUESDAY</option>
+          <option selected>WEDNESDAY</option><option>THURSDAY</option>
+          <option>FRIDAY</option><option>SATURDAY</option><option>SUNDAY</option>
+        </select>
+      </div>
+      <div class="meta-item po">
+        <span class="label">PO Number</span>
+        <input type="text" id="po-bun" class="po-input" value="K281IND0002517">
+      </div>
+      <div class="meta-item">
+        <span class="label">Store Name</span>
+        <span class="value">KFC TC PALYA</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Ordering Date</span>
+        <input type="date" id="order-bun" value="2026-12-15">
+      </div>
+      <div class="meta-item">
+        <span class="label">Delivery Date</span>
+        <input type="date" id="delivery-bun" value="2026-12-16">
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+      <tbody>
+        <tr><td>4" Seeded Bun</td><td><input type="number" value="6" min="0" data-qty="bun"></td><td>CREATE</td></tr>
+        <tr><td>4.5" Brioche Bun</td><td><input type="number" value="2" min="0" data-qty="bun"></td><td>—</td></tr>
+        <tr><td>Bun Longer</td><td><input type="number" value="2" min="0" data-qty="bun"></td><td>CREATE</td></tr>
+        <tr class="total-row">
+          <td>TOTAL CREATE</td>
+          <td><input type="number" id="total-bun" readonly></td>
+          <td>CREATE</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Regards,<br><strong>Naveen</strong><br>
+      Contact no: <strong>9886818027</strong>
+    </div>
+  </section>
+
+  <!-- ============ VEGGIES ============ -->
+  <section class="sheet" id="veggies">
+    <div class="toolbar">
+      <button class="btn" onclick="resetSheet('veggies')">Reset</button>
+      <button class="btn primary" onclick="saveSheet('veggies')">Save</button>
+    </div>
+    <p class="hi">Hi</p>
+    <p class="title">Please Find the Veggies Ordering from KFC Horamavu — K281</p>
+
+    <div class="meta">
+      <div class="meta-item">
+        <span class="label">Receiving Day</span>
+        <select id="day-veggies" class="receiving-day">
+          <option>MONDAY</option><option>TUESDAY</option>
+          <option>WEDNESDAY</option><option selected>THURSDAY</option>
+          <option>FRIDAY</option><option>SATURDAY</option><option>SUNDAY</option>
+        </select>
+      </div>
+      <div class="meta-item po">
+        <span class="label">PO Number</span>
+        <input type="text" id="po-veggies" class="po-input" value="K281IND0002518">
+      </div>
+      <div class="meta-item">
+        <span class="label">Store Name</span>
+        <span class="value">HORAMAVU</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Ordering Date</span>
+        <input type="date" id="order-veggies" value="2026-12-15">
+      </div>
+      <div class="meta-item">
+        <span class="label">Delivery Date</span>
+        <input type="date" id="delivery-veggies" value="2026-12-17">
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+      <tbody>
+        <tr><td>Cut Veg – Capsicum Green</td><td><input type="number" value="1" min="0" step="0.1" data-qty="veggies"></td><td>G</td></tr>
+        <tr><td>Cut Veg Garlic Chopped</td><td><input type="number" value="0.2" min="0" step="0.1" data-qty="veggies"></td><td>G</td></tr>
+        <tr><td>Cut Veg – Green Chilly</td><td><input type="number" value="0.5" min="0" step="0.1" data-qty="veggies"></td><td>G</td></tr>
+        <tr><td>Cut Veg – Lemon</td><td><input type="number" value="0.5" min="0" step="0.1" data-qty="veggies"></td><td>KG</td></tr>
+        <tr><td>Cut Veg – Lettuce Ice Berg</td><td><input type="number" value="12" min="0" step="0.1" data-qty="veggies"></td><td>KG</td></tr>
+        <tr><td>Cut Veg – Mint (Pudina)</td><td><input type="number" value="0.5" min="0" step="0.1" data-qty="veggies"></td><td>G</td></tr>
+        <tr><td>Cut Veg – Onion</td><td><input type="number" value="4" min="0" step="0.1" data-qty="veggies"></td><td>KG</td></tr>
+        <tr><td>Tomato</td><td><input type="number" value="1.5" min="0" step="0.1" data-qty="veggies"></td><td>KG</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Regards,<br><strong>Naveen</strong><br>
+      Contact no: <strong>9886818027</strong>
+    </div>
+  </section>
+
+  <!-- ============ PEPSI ============ -->
+  <section class="sheet" id="pepsi">
+    <div class="toolbar">
+      <button class="btn" onclick="resetSheet('pepsi')">Reset</button>
+      <button class="btn primary" onclick="saveSheet('pepsi')">Save</button>
+    </div>
+    <p class="hi">Hi</p>
+    <p class="title">Please Find the Pepsi Indent from KFC Horamavu — K281</p>
+
+    <div class="meta">
+      <div class="meta-item">
+        <span class="label">Receiving Day</span>
+        <select id="day-pepsi" class="receiving-day">
+          <option>MONDAY</option><option>TUESDAY</option>
+          <option>WEDNESDAY</option><option>THURSDAY</option>
+          <option>FRIDAY</option><option selected>SATURDAY</option><option>SUNDAY</option>
+        </select>
+      </div>
+      <div class="meta-item po">
+        <span class="label">PO Number</span>
+        <input type="text" id="po-pepsi" class="po-input" value="K281IND0002512">
+      </div>
+      <div class="meta-item">
+        <span class="label">Store Name</span>
+        <span class="value">KFC HORAMAVU</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Ordering Date</span>
+        <input type="date" id="order-pepsi" value="2026-12-10">
+      </div>
+      <div class="meta-item">
+        <span class="label">Delivery Date</span>
+        <input type="date" id="delivery-pepsi" value="2026-12-12">
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+      <tbody>
+        <tr><td>7 Up Bib 5L</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>L</td></tr>
+        <tr><td>7Up 300ml CAN Rs60</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+        <tr><td>Aquavess 1ltr</td><td><input type="number" value="12" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+        <tr><td>Co2 Gas</td><td><input type="number" value="9" min="0" data-qty="pepsi"></td><td>KG</td></tr>
+        <tr><td>Mirinda 300ml CAN Rs60</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+        <tr><td>Mirinda O. Bib 10L</td><td><input type="number" value="5" min="0" data-qty="pepsi"></td><td>L</td></tr>
+        <tr><td>Mountain Dew Bib 5L</td><td><input type="number" value="5" min="0" data-qty="pepsi"></td><td>L</td></tr>
+        <tr><td>Pepsi 300ml CAN Rs60</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+        <tr><td>Pepsi 475ml Pet Rs60</td><td><input type="number" value="240" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+        <tr><td>Pepsi Bib 20L</td><td><input type="number" value="20" min="0" data-qty="pepsi"></td><td>L</td></tr>
+        <tr><td>Pepsi Bib Black 5L</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>L</td></tr>
+        <tr><td>Pepsi Black 300ml CAN Rs60</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>NOS</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Regards,<br><strong>Naveen</strong><br>
+      Contact no: <strong>9886818027</strong>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- Tab switching ---------- */
+const tabs = document.querySelectorAll('.tab');
+const sheets = document.querySelectorAll('.sheet');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    sheets.forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.sheet).classList.add('active');
+  });
+});
+
+/* ---------- Auto-calculate totals ---------- */
+function recalc(sheet){
+  const inputs = document.querySelectorAll(`input[data-qty="${sheet}"]`);
+  let total = 0;
+  inputs.forEach(i => total += parseFloat(i.value) || 0);
+  const totalEl = document.getElementById(`total-${sheet}`);
+  if (totalEl) totalEl.value = Math.round(total * 100) / 100;
+}
+
+/* Bind qty inputs to recalc */
+document.querySelectorAll('input[data-qty]').forEach(inp => {
+  inp.addEventListener('input', () => {
+    const sheet = inp.dataset.qty;
+    if (!inp.value || parseFloat(inp.value) < 0) inp.value = 0;
+    recalc(sheet);
+  });
+});
+
+/* Initial totals on load */
+window.addEventListener('DOMContentLoaded', () => {
+  ['chicken','bun','veggies','pepsi'].forEach(recalc);
+});
+
+/* ---------- Save / Reset using localStorage ---------- */
+const SHEETS = ['chicken','bun','veggies','pepsi'];
+
+function collect(sheet){
+  const data = {
+    day: document.getElementById(`day-${sheet}`).value,
+    po: document.getElementById(`po-${sheet}`).value,
+    order: document.getElementById(`order-${sheet}`).value,
+    delivery: document.getElementById(`delivery-${sheet}`).value,
+    qty: [...document.querySelectorAll(`input[data-qty="${sheet}"]`)].map(i => i.value)
+  };
+  return data;
+}
+
+function apply(sheet, data){
+  if (!data) return;
+  document.getElementById(`day-${sheet}`).value = data.day;
+  document.getElementById(`po-${sheet}`).value = data.po;
+  document.getElementById(`order-${sheet}`).value = data.order;
+  document.getElementById(`delivery-${sheet}`).value = data.delivery;
+  const inputs = document.querySelectorAll(`input[data-qty="${sheet}"]`);
+  inputs.forEach((i, idx) => { if (data.qty[idx] !== undefined) i.value = data.qty[idx]; });
+  recalc(sheet);
+}
+
+function saveSheet(sheet){
+  const data = collect(sheet);
+  localStorage.setItem(`kfc-sheet-${sheet}`, JSON.stringify(data));
+  const btn = event.target;
+  const old = btn.textContent;
+  btn.textContent = 'Saved ✓';
+  setTimeout(() => btn.textContent = old, 1200);
+}
+
+function resetSheet(sheet){
+  if (!confirm('Reset this sheet to default values?')) return;
+  localStorage.removeItem(`kfc-sheet-${sheet}`);
+  location.reload();
+}
+
+/* Load saved data (if any) */
+window.addEventListener('DOMContentLoaded', () => {
+  SHEETS.forEach(sheet => {
+    const saved = localStorage.getItem(`kfc-sheet-${sheet}`);
+    if (saved) {
+      try { apply(sheet, JSON.parse(saved)); } catch(e){}
+    }
+  });
+});
+</script>
+</body>
+</html>

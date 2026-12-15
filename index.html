@@ -3,146 +3,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KFC Ordering Sheets — Interactive</title>
+<title>KFC Ordering Sheets — Minimal</title>
 <style>
   :root{
-    --dark:#1F3864;
-    --mid:#2E75B6;
-    --light:#DDEBF7;
-    --total:#FFF2CC;
-    --pobox:#FCE4D6;
-    --grey:#595959;
-    --border:#BFBFBF;
+    --accent:#334155;
+    --accent-dark:#1E293B;
+    --ink:#111827;
+    --muted:#6B7280;
+    --bg:#F4F6F8;
+    --card:#FFFFFF;
+    --row-alt:#F8FAFC;
+    --total:#FEF9E7;
+    --pobox:#F1F5F9;
+    --border:#DDE3EA;
+    --input-border:#CBD5E1;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
     font-family:"Segoe UI",Calibri,Arial,sans-serif;
-    background:#eef3f8;
-    color:#1a1a1a;
-    padding:24px;
+    background:var(--bg);
+    color:var(--ink);
+    padding:8px;
   }
-  .wrap{max-width:1100px;margin:0 auto;}
+  .wrap{max-width:520px;margin:0 auto;}
 
   /* ---------- Tabs ---------- */
-  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0;}
+  .tabs{display:flex;gap:4px;margin-bottom:0;}
   .tab{
-    padding:10px 18px;background:#fff;border:1px solid var(--border);
-    border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;
-    font-weight:600;color:var(--dark);transition:.15s;
+    padding:5px 12px;background:#fff;border:1px solid var(--border);
+    border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;
+    font-weight:700;color:var(--muted);font-size:11px;transition:.15s;
   }
-  .tab:hover{background:var(--light);}
-  .tab.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+  .tab:hover{background:var(--row-alt);color:var(--accent);}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
 
   /* ---------- Sheet card ---------- */
   .sheet{
-    display:none;background:#fff;border:1px solid var(--border);
-    border-radius:0 10px 10px 10px;padding:28px 32px;
-    box-shadow:0 4px 14px rgba(31,56,100,.08);
+    display:none;background:var(--card);border:1px solid var(--border);
+    border-radius:0 6px 6px 6px;padding:10px 12px;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
   }
   .sheet.active{display:block;}
 
-  /* ---------- Header block ---------- */
-  .hi{color:var(--mid);font-weight:700;font-size:15px;margin:0 0 4px;}
-  .title{color:var(--dark);font-size:20px;font-weight:700;margin:0 0 14px;}
+  /* ---------- Top row ---------- */
+  .top-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:4px;
+  }
+  .hi{color:var(--accent);font-weight:700;font-size:10.5px;margin:0;}
+  .toolbar{display:flex;gap:4px;}
+  .btn{
+    padding:2px 8px;border-radius:4px;border:1px solid var(--input-border);
+    background:#fff;color:var(--accent);font-weight:700;cursor:pointer;
+    font-size:9.5px;transition:.15s;
+  }
+  .btn:hover{background:var(--row-alt);}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .btn.primary:hover{background:var(--accent-dark);}
 
-  .meta{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-    gap:10px 18px;margin-bottom:22px;
+  .title{
+    color:var(--ink);font-size:12.5px;font-weight:800;
+    margin:0 0 8px;
+  }
+
+  /* ---------- Store Name Header ---------- */
+  .store-header{
+    background:var(--accent);
+    color:#fff;
+    border-radius:5px;
+    padding:5px 10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:7px;
+  }
+  .store-header .label{
+    font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;
+    opacity:.9;font-weight:700;
+  }
+  .store-header .value{
+    font-size:12.5px;font-weight:800;letter-spacing:.4px;
+  }
+
+  /* ---------- 2x2 Meta Grid ---------- */
+  .meta-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 8px;
+    margin-bottom:9px;
   }
   .meta-item{
-    display:flex;flex-direction:column;background:#f7fafd;
-    border:1px solid #e3ecf5;border-radius:8px;padding:8px 12px;
+    display:flex;flex-direction:column;background:#fff;
+    border:1px solid var(--border);border-radius:5px;padding:4px 7px;
   }
   .meta-item .label{
-    font-size:11px;text-transform:uppercase;letter-spacing:.6px;
-    color:var(--grey);font-weight:700;margin-bottom:4px;
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:var(--muted);
+    font-weight:800;
+    margin-bottom:3px;
   }
-  .meta-item .value{font-size:14px;color:#1a1a1a;font-weight:600;}
+  .meta-item .value{font-size:10.5px;color:var(--ink);font-weight:700;}
   .meta-item.po .value{
-    color:#C00000;background:var(--pobox);border-radius:4px;
-    padding:2px 6px;display:inline-block;font-family:Consolas,monospace;
+    color:var(--accent-dark);background:var(--pobox);border-radius:3px;
+    padding:1px 5px;display:inline-block;font-family:Consolas,monospace;
+    font-size:10px;
   }
 
   /* ---------- Editable controls ---------- */
   select, input[type="date"], input[type="text"], input[type="number"]{
-    font-family:inherit;font-size:14px;font-weight:600;
-    color:var(--dark);background:#fff;
-    border:1px solid #b9cfe6;border-radius:6px;
-    padding:5px 8px;width:100%;outline:none;
+    font-family:inherit;font-size:10.5px;font-weight:700;
+    color:var(--ink);background:#fff;
+    border:1px solid var(--input-border);border-radius:4px;
+    padding:3px 5px;width:100%;outline:none;
     transition:.15s;
   }
   select:focus, input:focus{
-    border-color:var(--mid);
-    box-shadow:0 0 0 3px rgba(46,117,182,.18);
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(51,65,85,.12);
   }
   select{cursor:pointer;}
   input[type="number"]{text-align:center;}
+  .po-input{color:var(--accent-dark);font-family:Consolas,monospace;font-size:10px;}
 
-  /* PO editable */
-  .po-input{color:#C00000;font-family:Consolas,monospace;}
-
-  /* ---------- Table ---------- */
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:22px;}
-  thead th{
-    background:var(--dark);color:#fff;text-align:left;
-    padding:11px 12px;font-weight:600;letter-spacing:.3px;
-    border:1px solid var(--dark);
+  /* =========================================================
+     ORDER TABLE
+     ========================================================= */
+  .order-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:11.5px;
+    margin-bottom:8px;
+    table-layout:fixed;
   }
-  thead th:not(:first-child){text-align:center;width:110px;}
-  tbody td{padding:8px 12px;border:1px solid var(--border);}
-  tbody tr:nth-child(even){background:var(--light);}
-  tbody tr:hover{background:#cfe3f7;}
-  tbody td:not(:first-child){text-align:center;}
-  tbody td:first-child{font-weight:500;}
+  .order-table thead th{
+    background:var(--accent);
+    color:#fff;
+    text-align:left;
+    padding:6px 8px;
+    font-weight:700;
+    letter-spacing:.2px;
+    font-size:11px;
+    border:1px solid var(--accent);
+  }
+  .order-table thead th:nth-child(1){width:64%;text-align:left;}
+  .order-table thead th:nth-child(2){width:16%;text-align:center;}
+  .order-table thead th:nth-child(3){width:20%;text-align:center;}
 
-  .total-row td{
-    background:var(--total)!important;font-weight:700;
-    color:var(--dark);border-top:2px solid var(--mid);
+  .order-table tbody td{
+    padding:5.5px 8px;
+    border:1px solid var(--border);
+    line-height:1.35;
+    vertical-align:middle;
+  }
+  .order-table tbody tr:nth-child(even){background:var(--row-alt);}
+  .order-table tbody tr:hover{background:#EEF2F6;}
+  .order-table tbody td:nth-child(1){
+    font-weight:600;
+    text-align:left;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .order-table tbody td:nth-child(2){
     text-align:center;
+    padding:3px 6px;
   }
-  .total-row td:first-child{text-align:left;}
+  .order-table tbody td:nth-child(3){
+    text-align:center;
+    font-weight:700;
+    font-size:10.5px;
+    letter-spacing:.2px;
+  }
+
+  .order-table input[type="number"]{
+    font-size:12px;
+    font-weight:800;
+    padding:3px 5px;
+    border-radius:4px;
+    border:1px solid var(--input-border);
+    background:#fff;
+    color:var(--ink);
+  }
+
+  /* Total row */
+  .order-table .total-row td{
+    background:var(--total)!important;
+    font-weight:800;
+    color:var(--ink);
+    border-top:2px solid var(--accent);
+    padding:6px 8px;
+    font-size:11.5px;
+  }
+  .order-table .total-row td:nth-child(1){
+    text-align:left;
+    letter-spacing:.2px;
+  }
+  .order-table .total-row td:nth-child(2){text-align:center;}
+  .order-table .total-row td:nth-child(3){
+    text-align:center;
+    font-weight:800;
+  }
+  .order-table .total-row input[type="number"]{
+    background:#fffdf5;
+    border:1px solid #D6C27A;
+    font-size:12px;
+    font-weight:800;
+  }
 
   /* ---------- Footer ---------- */
   .footer{
-    margin-top:10px;padding-top:14px;border-top:1px dashed #cfd9e5;
-    font-size:13px;color:var(--grey);font-style:italic;line-height:1.7;
+    margin-top:4px;padding-top:5px;border-top:1px dashed var(--border);
+    font-size:8.5px;color:var(--muted);font-style:italic;line-height:1.35;
   }
-  .footer strong{color:var(--dark);font-style:normal;}
-
-  /* ---------- Save / reset buttons ---------- */
-  .toolbar{
-    display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;
-  }
-  .btn{
-    padding:7px 14px;border-radius:7px;border:1px solid var(--mid);
-    background:#fff;color:var(--mid);font-weight:600;cursor:pointer;
-    font-size:13px;transition:.15s;
-  }
-  .btn:hover{background:var(--light);}
-  .btn.primary{background:var(--mid);color:#fff;}
-  .btn.primary:hover{background:var(--dark);}
+  .footer strong{color:var(--ink);font-style:normal;}
 
   /* ---------- Print ---------- */
   @media print{
     body{background:#fff;padding:0;}
     .tabs,.toolbar{display:none;}
     .sheet{display:block!important;border:none;box-shadow:none;
-      page-break-after:always;padding:10px 14px;}
+      page-break-after:always;padding:6px 8px;}
     .sheet:last-child{page-break-after:auto;}
     select,input{border:none;background:transparent;padding:0;
       -webkit-appearance:none;appearance:none;}
     thead th, tbody tr:nth-child(even), .total-row td,
-    .meta-item.po .value{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .store-header, .meta-item.po .value{
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
   }
 
-  @media (max-width:600px){
-    body{padding:12px;}
-    .sheet{padding:18px 16px;}
-    .title{font-size:17px;}
-    table{font-size:13px;}
-    thead th:not(:first-child){width:80px;}
-    .toolbar{flex-direction:column;}
+  @media (max-width:420px){
+    body{padding:4px;}
+    .sheet{padding:8px;}
+    .title{font-size:11px;}
+    .order-table{font-size:10.5px;}
   }
 </style>
 </head>
@@ -151,22 +248,29 @@
 
   <!-- ============ TABS ============ -->
   <div class="tabs">
-    <button class="tab active" data-sheet="chicken">Chicken Ordering</button>
-    <button class="tab" data-sheet="bun">Bun Ordering</button>
-    <button class="tab" data-sheet="veggies">Veggies Ordering</button>
-    <button class="tab" data-sheet="pepsi">Pepsi Ordering</button>
+    <button class="tab active" data-sheet="chicken">Chicken</button>
+    <button class="tab" data-sheet="bun">Bun</button>
+    <button class="tab" data-sheet="veggies">Veggies</button>
+    <button class="tab" data-sheet="pepsi">Pepsi</button>
   </div>
 
   <!-- ============ CHICKEN ============ -->
   <section class="sheet active" id="chicken">
-    <div class="toolbar">
-      <button class="btn" onclick="resetSheet('chicken')">Reset</button>
-      <button class="btn primary" onclick="saveSheet('chicken')">Save</button>
+    <div class="top-bar">
+      <p class="hi">Hi</p>
+      <div class="toolbar">
+        <button class="btn" onclick="resetSheet('chicken')">Reset</button>
+        <button class="btn primary" onclick="saveSheet('chicken', this)">Save</button>
+      </div>
     </div>
-    <p class="hi">Hi</p>
     <p class="title">Please Find the Chilled Chicken Ordering from KFC Horamavu — K281</p>
 
-    <div class="meta">
+    <div class="store-header">
+      <span class="label">Store Name</span>
+      <span class="value">KFC HORAMAVU</span>
+    </div>
+
+    <div class="meta-grid">
       <div class="meta-item">
         <span class="label">Receiving Day</span>
         <select id="day-chicken" class="receiving-day">
@@ -180,10 +284,6 @@
         <input type="text" id="po-chicken" class="po-input" value="K281IND0002516">
       </div>
       <div class="meta-item">
-        <span class="label">Store Name</span>
-        <span class="value">KFC HORAMAVU</span>
-      </div>
-      <div class="meta-item">
         <span class="label">Ordering Date</span>
         <input type="date" id="order-chicken" value="2026-12-15">
       </div>
@@ -193,7 +293,7 @@
       </div>
     </div>
 
-    <table>
+    <table class="order-table">
       <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
       <tbody>
         <tr><td>Chilled Ch Drum Stick</td><td><input type="number" value="5" min="0" data-qty="chicken"></td><td>PKTS</td></tr>
@@ -212,21 +312,27 @@
 
     <div class="footer">
       Store address: Site no 34, 35, 39 &amp; 40, Banaswadi Ring Road Main Road, Horamavu, Karnataka 560043<br>
-      Regards,<br><strong>Naveen</strong><br>
-      Contact no: <strong>9886818027</strong>
+      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
     </div>
   </section>
 
   <!-- ============ BUN ============ -->
   <section class="sheet" id="bun">
-    <div class="toolbar">
-      <button class="btn" onclick="resetSheet('bun')">Reset</button>
-      <button class="btn primary" onclick="saveSheet('bun')">Save</button>
+    <div class="top-bar">
+      <p class="hi">Hi</p>
+      <div class="toolbar">
+        <button class="btn" onclick="resetSheet('bun')">Reset</button>
+        <button class="btn primary" onclick="saveSheet('bun', this)">Save</button>
+      </div>
     </div>
-    <p class="hi">Hi</p>
-    <p class="title">Please Find the BUN Ordering from  KFC HORAMAVU K281</p>
+    <p class="title">Please Find the BUN Ordering from KFC HORAMAVU K281</p>
 
-    <div class="meta">
+    <div class="store-header">
+      <span class="label">Store Name</span>
+      <span class="value">KFC HORAMAVU</span>
+    </div>
+
+    <div class="meta-grid">
       <div class="meta-item">
         <span class="label">Receiving Day</span>
         <select id="day-bun" class="receiving-day">
@@ -240,10 +346,6 @@
         <input type="text" id="po-bun" class="po-input" value="K281IND0002517">
       </div>
       <div class="meta-item">
-        <span class="label">Store Name</span>
-        <span class="value">KFC HORAMAVU</span>
-      </div>
-      <div class="meta-item">
         <span class="label">Ordering Date</span>
         <input type="date" id="order-bun" value="2026-12-15">
       </div>
@@ -253,7 +355,7 @@
       </div>
     </div>
 
-    <table>
+    <table class="order-table">
       <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
       <tbody>
         <tr><td>4" Seeded Bun</td><td><input type="number" value="6" min="0" data-qty="bun"></td><td>CREATE</td></tr>
@@ -268,21 +370,27 @@
     </table>
 
     <div class="footer">
-      Regards,<br><strong>Naveen</strong><br>
-      Contact no: <strong>9886818027</strong>
+      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
     </div>
   </section>
 
   <!-- ============ VEGGIES ============ -->
   <section class="sheet" id="veggies">
-    <div class="toolbar">
-      <button class="btn" onclick="resetSheet('veggies')">Reset</button>
-      <button class="btn primary" onclick="saveSheet('veggies')">Save</button>
+    <div class="top-bar">
+      <p class="hi">Hi</p>
+      <div class="toolbar">
+        <button class="btn" onclick="resetSheet('veggies')">Reset</button>
+        <button class="btn primary" onclick="saveSheet('veggies', this)">Save</button>
+      </div>
     </div>
-    <p class="hi">Hi</p>
     <p class="title">Please Find the Veggies Ordering from KFC Horamavu — K281</p>
 
-    <div class="meta">
+    <div class="store-header">
+      <span class="label">Store Name</span>
+      <span class="value">HORAMAVU</span>
+    </div>
+
+    <div class="meta-grid">
       <div class="meta-item">
         <span class="label">Receiving Day</span>
         <select id="day-veggies" class="receiving-day">
@@ -296,10 +404,6 @@
         <input type="text" id="po-veggies" class="po-input" value="K281IND0002518">
       </div>
       <div class="meta-item">
-        <span class="label">Store Name</span>
-        <span class="value">HORAMAVU</span>
-      </div>
-      <div class="meta-item">
         <span class="label">Ordering Date</span>
         <input type="date" id="order-veggies" value="2026-12-15">
       </div>
@@ -309,7 +413,7 @@
       </div>
     </div>
 
-    <table>
+    <table class="order-table">
       <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
       <tbody>
         <tr><td>Cut Veg – Capsicum Green</td><td><input type="number" value="1" min="0" step="0.1" data-qty="veggies"></td><td>G</td></tr>
@@ -324,21 +428,27 @@
     </table>
 
     <div class="footer">
-      Regards,<br><strong>Naveen</strong><br>
-      Contact no: <strong>9886818027</strong>
+      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
     </div>
   </section>
 
   <!-- ============ PEPSI ============ -->
   <section class="sheet" id="pepsi">
-    <div class="toolbar">
-      <button class="btn" onclick="resetSheet('pepsi')">Reset</button>
-      <button class="btn primary" onclick="saveSheet('pepsi')">Save</button>
+    <div class="top-bar">
+      <p class="hi">Hi</p>
+      <div class="toolbar">
+        <button class="btn" onclick="resetSheet('pepsi')">Reset</button>
+        <button class="btn primary" onclick="saveSheet('pepsi', this)">Save</button>
+      </div>
     </div>
-    <p class="hi">Hi</p>
     <p class="title">Please Find the Pepsi Indent from KFC Horamavu — K281</p>
 
-    <div class="meta">
+    <div class="store-header">
+      <span class="label">Store Name</span>
+      <span class="value">KFC HORAMAVU</span>
+    </div>
+
+    <div class="meta-grid">
       <div class="meta-item">
         <span class="label">Receiving Day</span>
         <select id="day-pepsi" class="receiving-day">
@@ -352,10 +462,6 @@
         <input type="text" id="po-pepsi" class="po-input" value="K281IND0002512">
       </div>
       <div class="meta-item">
-        <span class="label">Store Name</span>
-        <span class="value">KFC HORAMAVU</span>
-      </div>
-      <div class="meta-item">
         <span class="label">Ordering Date</span>
         <input type="date" id="order-pepsi" value="2026-12-10">
       </div>
@@ -365,7 +471,7 @@
       </div>
     </div>
 
-    <table>
+    <table class="order-table">
       <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
       <tbody>
         <tr><td>7 Up Bib 5L</td><td><input type="number" value="0" min="0" data-qty="pepsi"></td><td>L</td></tr>
@@ -384,8 +490,7 @@
     </table>
 
     <div class="footer">
-      Regards,<br><strong>Naveen</strong><br>
-      Contact no: <strong>9886818027</strong>
+      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
     </div>
   </section>
 
@@ -404,41 +509,66 @@ tabs.forEach(tab => {
   });
 });
 
-/* ---------- Auto-calculate totals ---------- */
+/* ---------- Auto-calculate totals (keeps deleted qty EMPTY) ---------- */
 function recalc(sheet){
   const inputs = document.querySelectorAll(`input[data-qty="${sheet}"]`);
   let total = 0;
-  inputs.forEach(i => total += parseFloat(i.value) || 0);
+  inputs.forEach(i => {
+    const val = parseFloat(i.value);
+    if (!isNaN(val) && val > 0) total += val;
+  });
   const totalEl = document.getElementById(`total-${sheet}`);
-  if (totalEl) totalEl.value = Math.round(total * 100) / 100;
+  if (totalEl) {
+    const rounded = Math.round(total * 100) / 100;
+    totalEl.value = inputs.length ? rounded : '';
+  }
 }
 
-/* Bind qty inputs to recalc */
+/* Bind qty inputs: allow empty when deleted + Enter moves to next Qty */
 document.querySelectorAll('input[data-qty]').forEach(inp => {
-  inp.addEventListener('input', () => {
-    const sheet = inp.dataset.qty;
-    if (!inp.value || parseFloat(inp.value) < 0) inp.value = 0;
+  const sheet = inp.dataset.qty;
+
+  const update = () => {
+    if (inp.value !== '' && parseFloat(inp.value) < 0) inp.value = '';
     recalc(sheet);
+  };
+
+  inp.addEventListener('input', update);
+  inp.addEventListener('change', update);
+
+  /* Press Enter -> jump to next Qty input in the same sheet */
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // prevent form submit / blur weirdness
+      const list = Array.from(document.querySelectorAll(`input[data-qty="${sheet}"]`));
+      const idx = list.indexOf(inp);
+      if (idx > -1 && idx < list.length - 1) {
+        list[idx + 1].focus();
+        list[idx + 1].select();
+      } else if (idx === list.length - 1) {
+        // Optional: wrap back to first box
+        list[0].focus();
+        list[0].select();
+      }
+    }
   });
 });
 
-/* Initial totals on load */
 window.addEventListener('DOMContentLoaded', () => {
   ['chicken','bun','veggies','pepsi'].forEach(recalc);
 });
 
-/* ---------- Save / Reset using localStorage ---------- */
+/* ---------- Save / Reset ---------- */
 const SHEETS = ['chicken','bun','veggies','pepsi'];
 
 function collect(sheet){
-  const data = {
+  return {
     day: document.getElementById(`day-${sheet}`).value,
     po: document.getElementById(`po-${sheet}`).value,
     order: document.getElementById(`order-${sheet}`).value,
     delivery: document.getElementById(`delivery-${sheet}`).value,
     qty: [...document.querySelectorAll(`input[data-qty="${sheet}"]`)].map(i => i.value)
   };
-  return data;
 }
 
 function apply(sheet, data){
@@ -448,14 +578,15 @@ function apply(sheet, data){
   document.getElementById(`order-${sheet}`).value = data.order;
   document.getElementById(`delivery-${sheet}`).value = data.delivery;
   const inputs = document.querySelectorAll(`input[data-qty="${sheet}"]`);
-  inputs.forEach((i, idx) => { if (data.qty[idx] !== undefined) i.value = data.qty[idx]; });
+  inputs.forEach((i, idx) => {
+    if (data.qty[idx] !== undefined) i.value = data.qty[idx];
+  });
   recalc(sheet);
 }
 
-function saveSheet(sheet){
+function saveSheet(sheet, btn){
   const data = collect(sheet);
   localStorage.setItem(`kfc-sheet-${sheet}`, JSON.stringify(data));
-  const btn = event.target;
   const old = btn.textContent;
   btn.textContent = 'Saved ✓';
   setTimeout(() => btn.textContent = old, 1200);
@@ -467,7 +598,6 @@ function resetSheet(sheet){
   location.reload();
 }
 
-/* Load saved data (if any) */
 window.addEventListener('DOMContentLoaded', () => {
   SHEETS.forEach(sheet => {
     const saved = localStorage.getItem(`kfc-sheet-${sheet}`);

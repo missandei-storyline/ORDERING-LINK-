@@ -216,9 +216,68 @@
   /* ---------- Footer ---------- */
   .footer{
     margin-top:4px;padding-top:5px;border-top:1px dashed var(--border);
-    font-size:8.5px;color:var(--muted);font-style:italic;line-height:1.35;
+    font-size:9px;color:var(--muted);font-style:italic;line-height:1.5;
   }
   .footer strong{color:var(--ink);font-style:normal;}
+
+  .regards-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px;
+    margin-top:3px;
+    font-style:normal;
+  }
+  .regards-row label{
+    font-size:8.5px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+
+  /* Editable Regards combo box */
+  .regards-box{
+    display:inline-flex;
+    align-items:center;
+    border:1px solid var(--input-border);
+    border-radius:4px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .regards-box input.regards-input{
+    border:none!important;
+    box-shadow:none!important;
+    width:170px;
+    font-size:9.5px;
+    padding:2px 5px;
+    font-weight:700;
+    border-radius:0;
+  }
+  .regards-box select.regards-select{
+    border:none!important;
+    border-left:1px solid var(--border)!important;
+    box-shadow:none!important;
+    width:24px;
+    padding:0 2px;
+    font-size:9px;
+    cursor:pointer;
+    background:#f8fafc;
+    color:var(--accent);
+    text-align:center;
+  }
+  .regards-box:focus-within{
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(51,65,85,.12);
+  }
+
+  .regards-row input.contact-input{
+    width:105px;
+    text-align:center;
+    font-size:9.5px;
+    padding:2px 4px;
+    border-radius:3px;
+  }
 
   /* ---------- Print ---------- */
   @media print{
@@ -229,6 +288,8 @@
     .sheet:last-child{page-break-after:auto;}
     select,input{border:none;background:transparent;padding:0;
       -webkit-appearance:none;appearance:none;}
+    .regards-box{border:none;}
+    .regards-box select.regards-select{display:none;}
     thead th, tbody tr:nth-child(even), .total-row td,
     .store-header, .meta-item.po .value{
       -webkit-print-color-adjust:exact;print-color-adjust:exact;
@@ -240,6 +301,7 @@
     .sheet{padding:8px;}
     .title{font-size:11px;}
     .order-table{font-size:10.5px;}
+    .regards-box input.regards-input{width:140px;}
   }
 </style>
 </head>
@@ -311,8 +373,21 @@
     </table>
 
     <div class="footer">
-      Store address: Site no 34, 35, 39 &amp; 40, Banaswadi Ring Road Main Road, Horamavu, Karnataka 560043<br>
-      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
+      Store address: Site no 34, 35, 39 &amp; 40, Banaswadi Ring Road Main Road, Horamavu, Karnataka 560043
+      <div class="regards-row">
+        <label>Regards:</label>
+        <div class="regards-box">
+          <input type="text" id="name-chicken" class="regards-input" value="Naveen Kumar" list="regards-list-chicken">
+          <select class="regards-select" onchange="pickRegards('chicken', this)">
+            <option value="">▾</option>
+            <option value="Naveen Kumar">Naveen Kumar</option>
+            <option value="Pradeep Raj">Pradeep Raj</option>
+            <option value="Naveen Kumar &amp; Pradeep Raj">Naveen Kumar &amp; Pradeep Raj</option>
+          </select>
+        </div>
+        <label>Contact:</label>
+        <input type="text" id="contact-chicken" class="contact-input" value="9886818027">
+      </div>
     </div>
   </section>
 
@@ -370,7 +445,20 @@
     </table>
 
     <div class="footer">
-      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
+      <div class="regards-row">
+        <label>Regards:</label>
+        <div class="regards-box">
+          <input type="text" id="name-bun" class="regards-input" value="Naveen Kumar" list="regards-list-bun">
+          <select class="regards-select" onchange="pickRegards('bun', this)">
+            <option value="">▾</option>
+            <option value="Naveen Kumar">Naveen Kumar</option>
+            <option value="Pradeep Raj">Pradeep Raj</option>
+            <option value="Naveen Kumar &amp; Pradeep Raj">Naveen Kumar &amp; Pradeep Raj</option>
+          </select>
+        </div>
+        <label>Contact:</label>
+        <input type="text" id="contact-bun" class="contact-input" value="9886818027">
+      </div>
     </div>
   </section>
 
@@ -428,7 +516,20 @@
     </table>
 
     <div class="footer">
-      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
+      <div class="regards-row">
+        <label>Regards:</label>
+        <div class="regards-box">
+          <input type="text" id="name-veggies" class="regards-input" value="Naveen Kumar" list="regards-list-veggies">
+          <select class="regards-select" onchange="pickRegards('veggies', this)">
+            <option value="">▾</option>
+            <option value="Naveen Kumar">Naveen Kumar</option>
+            <option value="Pradeep Raj">Pradeep Raj</option>
+            <option value="Naveen Kumar &amp; Pradeep Raj">Naveen Kumar &amp; Pradeep Raj</option>
+          </select>
+        </div>
+        <label>Contact:</label>
+        <input type="text" id="contact-veggies" class="contact-input" value="9886818027">
+      </div>
     </div>
   </section>
 
@@ -490,7 +591,20 @@
     </table>
 
     <div class="footer">
-      Regards, <strong>Naveen</strong> — Contact no: <strong>9886818027</strong>
+      <div class="regards-row">
+        <label>Regards:</label>
+        <div class="regards-box">
+          <input type="text" id="name-pepsi" class="regards-input" value="Naveen Kumar" list="regards-list-pepsi">
+          <select class="regards-select" onchange="pickRegards('pepsi', this)">
+            <option value="">▾</option>
+            <option value="Naveen Kumar">Naveen Kumar</option>
+            <option value="Pradeep Raj">Pradeep Raj</option>
+            <option value="Naveen Kumar &amp; Pradeep Raj">Naveen Kumar &amp; Pradeep Raj</option>
+          </select>
+        </div>
+        <label>Contact:</label>
+        <input type="text" id="contact-pepsi" class="contact-input" value="9886818027">
+      </div>
     </div>
   </section>
 
@@ -508,6 +622,14 @@ tabs.forEach(tab => {
     document.getElementById(tab.dataset.sheet).classList.add('active');
   });
 });
+
+/* ---------- Pick from Regards dropdown into editable text box ---------- */
+function pickRegards(sheet, sel){
+  if (!sel.value) return;
+  const input = document.getElementById(`name-${sheet}`);
+  input.value = sel.value;
+  sel.value = ""; // reset dropdown arrow so it stays a picker
+}
 
 /* ---------- Auto-calculate totals (keeps deleted qty EMPTY) ---------- */
 function recalc(sheet){
@@ -536,17 +658,15 @@ document.querySelectorAll('input[data-qty]').forEach(inp => {
   inp.addEventListener('input', update);
   inp.addEventListener('change', update);
 
-  /* Press Enter -> jump to next Qty input in the same sheet */
   inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
-      e.preventDefault(); // prevent form submit / blur weirdness
+      e.preventDefault();
       const list = Array.from(document.querySelectorAll(`input[data-qty="${sheet}"]`));
       const idx = list.indexOf(inp);
       if (idx > -1 && idx < list.length - 1) {
         list[idx + 1].focus();
         list[idx + 1].select();
       } else if (idx === list.length - 1) {
-        // Optional: wrap back to first box
         list[0].focus();
         list[0].select();
       }
@@ -567,6 +687,8 @@ function collect(sheet){
     po: document.getElementById(`po-${sheet}`).value,
     order: document.getElementById(`order-${sheet}`).value,
     delivery: document.getElementById(`delivery-${sheet}`).value,
+    name: document.getElementById(`name-${sheet}`).value,
+    contact: document.getElementById(`contact-${sheet}`).value,
     qty: [...document.querySelectorAll(`input[data-qty="${sheet}"]`)].map(i => i.value)
   };
 }
@@ -577,6 +699,8 @@ function apply(sheet, data){
   document.getElementById(`po-${sheet}`).value = data.po;
   document.getElementById(`order-${sheet}`).value = data.order;
   document.getElementById(`delivery-${sheet}`).value = data.delivery;
+  if (data.name !== undefined) document.getElementById(`name-${sheet}`).value = data.name;
+  if (data.contact !== undefined) document.getElementById(`contact-${sheet}`).value = data.contact;
   const inputs = document.querySelectorAll(`input[data-qty="${sheet}"]`);
   inputs.forEach((i, idx) => {
     if (data.qty[idx] !== undefined) i.value = data.qty[idx];
